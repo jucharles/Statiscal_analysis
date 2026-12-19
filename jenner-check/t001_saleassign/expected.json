@@ -1,0 +1,21 @@
+{
+  "_captured_at": "2026-12-19T14:30:00Z",
+  "_captured_run_id": "r_00e1d0badbe14d48ba68fe6db25aa3f1",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: Table WORK.NEWONE created, with 8 rows and 9 columns.",
+    "NOTE: Table WORK.HIGHS created, with 5 rows and 2 columns.",
+    "NOTE: Table WORK.GROUPRETURN created, with 2 rows and 2 columns."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": [
+      "Variable id already exists on file WORK.NEWONE."
+    ]
+  }
+}
