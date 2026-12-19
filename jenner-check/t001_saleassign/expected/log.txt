@@ -1,0 +1,142 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* sample data standing in for the four xlsx workbooks */
+4          data saletable;
+5          input order_id customer_id product_id sales profit;
+6          datalines;
+15         ;
+16         run;
+
+NOTE: The data set WORK.SALETABLE has 8 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+17         data cust;
+18         length customer_name $12 province $14;
+19         input id customer_name $ province $;
+20         datalines;
+26         ;
+27         run;
+
+NOTE: The data set WORK.CUST has 5 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+28         data prod;
+29         length product_name $12;
+30         input id product_name $;
+31         datalines;
+35         ;
+36         run;
+
+NOTE: The data set WORK.PROD has 3 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+37         data returntable;
+38         input order_id;
+39         datalines;
+44         ;
+45         run;
+
+NOTE: The data set WORK.RETURNTABLE has 4 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+46
+47         proc sql;/*merges the tables into one*/
+48         create table Newone as
+49         select s.*,c.*,p.*
+50         from saletable as s left join cust as c
+51         on s.customer_id=c.id
+52         left join
+53         prod as p on s.product_id=p.id;
+WARNING: Variable id already exists on file WORK.NEWONE.
+NOTE: Table WORK.NEWONE created, with 8 rows and 9 columns.
+54         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+55
+56         /*shows the highest sales from customers*/
+57         proc sql;
+58         create table highs as
+59         select customer_name as customers, sum(profit) as profit format=dollar18.
+60         from Newone
+61         group by customer_name
+62         order by profit desc;
+NOTE: Table WORK.HIGHS created, with 5 rows and 2 columns.
+63         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+64
+65         * region distribution;
+66         proc sql;
+67         create table prosale as
+68         select province, sum(Sales) as sale format=dollar18.
+69         from NewOne
+70         group by province
+71         ;quit;
+NOTE: Table WORK.PROSALE created, with 3 rows and 2 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+72         * region proportion;
+73         proc sql;
+74         create table propct as
+75         select province, sale, sale/sum(sale) as pct
+76         from prosale
+77         ;quit;
+NOTE: The query requires remerging summary statistics back with the original data.
+NOTE: Table WORK.PROPCT created, with 3 rows and 3 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+78
+79         /*highest product return*/
+80         proc sql;
+81         create table returnProd as
+82         select r.*,n.product_name
+83         from returntable as r
+84         left join NewOne as n
+85         on r.order_id=n.order_id
+86         ;quit;
+NOTE: Table WORK.RETURNPROD created, with 4 rows and 2 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+87
+88         proc sql;
+89         create table groupreturn as
+90         select product_name, count(*) as returns
+91         from returnProd
+92         group by product_name
+93         order by returns descending
+94         ;quit;
+NOTE: Table WORK.GROUPRETURN created, with 2 rows and 2 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+95
